@@ -1,80 +1,195 @@
-# ClientSphere
+# ClientSphere — Enterprise CRM & Business Management Platform
 
-**Enterprise CRM and business management for service-oriented teams**
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-ClientSphere-123B35?style=for-the-badge" alt="ClientSphere" />
+  <img src="https://img.shields.io/badge/Status-Planning-0F766E?style=for-the-badge" alt="Planning" />
+</p>
 
-ClientSphere is a web platform designed to bring the client lifecycle, sales, billing, support, and business reporting into one workspace. It is being designed around NexaSoft Solutions, a fictional software services company in Addis Ababa, Ethiopia.
+<p align="center">
+  <img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge" alt="PHP" />
+  <img src="https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge" alt="Laravel" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Laravel%20Sanctum-FF2D20?style=for-the-badge" alt="Laravel Sanctum" />
+  <img src="https://img.shields.io/badge/Spatie%20Permission-2B6CB0?style=for-the-badge" alt="Spatie Permission" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Vue%203-4FC08D?style=for-the-badge" alt="Vue 3" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge" alt="Vite" />
+  <img src="https://img.shields.io/badge/Pinia-FFD859?style=for-the-badge" alt="Pinia" />
+  <img src="https://img.shields.io/badge/Vue%20Router-4FC08D?style=for-the-badge" alt="Vue Router" />
+  <img src="https://img.shields.io/badge/Axios-5A29E4?style=for-the-badge" alt="Axios" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge" alt="Tailwind CSS" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge" alt="Docker" />
+  <img src="https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge" alt="Docker Compose" />
+  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge" alt="Git" />
+  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge" alt="GitHub" />
+  <img src="https://img.shields.io/badge/Composer-885630?style=for-the-badge" alt="Composer" />
+  <img src="https://img.shields.io/badge/npm-CB3837?style=for-the-badge" alt="npm" />
+</p>
+
+<p align="center">
+  <strong>A centralized platform for managing client relationships, sales, billing, support, and business performance.</strong>
+</p>
+
+<p align="center">
+  Designed around NexaSoft Solutions, a fictional software services company in Addis Ababa, Ethiopia.
+</p>
+
+The badges represent the intended stack. The repository currently contains documentation only. No application, dependencies, or infrastructure have been implemented here.
+
+---
 
 ## Contents
 
-- [Business context](#business-context)
+- [Overview](#overview)
+- [Project objectives](#project-objectives)
 - [Technology stack](#technology-stack)
-- [Architecture](#architecture)
+- [Core features](#core-features)
+- [System architecture](#system-architecture)
 - [Roles and access](#roles-and-access)
-- [Platform modules](#platform-modules)
-- [Visual identity](#visual-identity)
+- [Security requirements](#security-requirements)
+- [Getting started](#getting-started)
+- [Testing](#testing)
 - [Development roadmap](#development-roadmap)
-- [Repository structure](#repository-structure)
-- [Local development](#local-development)
-- [Security architecture](#security-architecture)
-- [Testing strategy](#testing-strategy)
-- [Collaboration workflow](#collaboration-workflow)
+- [Design philosophy](#design-philosophy)
 - [Future enhancements](#future-enhancements)
+- [Project information](#project-information)
 
-## Business context
+## Overview
 
-NexaSoft Solutions provides software development and technology services in the project scenario. ClientSphere is intended to give its staff a shared view of prospects, client relationships, commercial documents, payments, and service requests.
+**ClientSphere** is an enterprise-oriented CRM and Business Management Platform intended for software development companies and similar service businesses.
 
-The platform also includes a planned self-service portal where clients can review their permitted records, communicate with staff, and follow support requests. The goal is to reduce fragmented work and give management a consistent view of business performance.
+The platform covers the client lifecycle from lead generation and sales opportunities through onboarding, quotations, approvals, invoicing, payments, and ongoing support. Staff will use a shared workspace for business activities, while clients will have a self-service portal for permitted documents, communication, and support requests.
+
+The proposed design uses a Laravel REST API and a separate Vue 3 + TypeScript single-page application within a modular monolith architecture.
+
+## Project objectives
+
+- Centralize client records, contacts, and relationship history.
+- Coordinate sales pipelines, tasks, meetings, and quotations.
+- Track invoices, payments, and financial activity.
+- Manage support requests and client communication.
+- Provide a client portal with access limited to permitted records.
+- Automate repetitive workflows and provide business reporting.
+- Support staff responsibilities through roles and granular permissions.
 
 ## Technology stack
 
-All badges describe the **intended stack**. There are no dependency manifests in the repository yet, so package versions and installation status remain unverified. Vue 3 is the specified major version.
+### Frontend
+
+| Technology                                         | Intended purpose                                 |
+| -------------------------------------------------- | ------------------------------------------------ |
+| [Vue 3](https://vuejs.org/)                        | Single-page application and interface components |
+| [TypeScript](https://www.typescriptlang.org/docs/) | Static typing                                    |
+| [Vite](https://vite.dev/)                          | Development server and build tooling             |
+| [Pinia](https://pinia.vuejs.org/)                  | Client-side state                                |
+| [Vue Router](https://router.vuejs.org/)            | Navigation                                       |
+| [Axios](https://axios-http.com/docs/intro)         | HTTP communication                               |
+| [Tailwind CSS](https://tailwindcss.com/docs)       | Interface styling                                |
 
 ### Backend
 
-[![PHP](https://img.shields.io/badge/PHP-777BB4?style=flat)](https://www.php.net/)
-[![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat)](https://laravel.com/docs)
-[![Sanctum](https://img.shields.io/badge/Laravel%20Sanctum-FF2D20?style=flat)](https://laravel.com/docs/sanctum)
-[![Spatie Permission](https://img.shields.io/badge/Spatie%20Permission-2B6CB0?style=flat)](https://spatie.be/docs/laravel-permission)
-
-### Frontend
-
-[![Vue 3](https://img.shields.io/badge/Vue%203-4FC08D?style=flat)](https://vuejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat)](https://www.typescriptlang.org/docs/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat)](https://vite.dev/)
-[![Pinia](https://img.shields.io/badge/Pinia-FFD859?style=flat)](https://pinia.vuejs.org/)
-[![Vue Router](https://img.shields.io/badge/Vue%20Router-4FC08D?style=flat)](https://router.vuejs.org/)
-[![Axios](https://img.shields.io/badge/Axios-5A29E4?style=flat)](https://axios-http.com/docs/intro)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat)](https://tailwindcss.com/docs)
+| Technology                                                             | Intended purpose              |
+| ---------------------------------------------------------------------- | ----------------------------- |
+| [PHP](https://www.php.net/)                                            | Backend programming language  |
+| [Laravel](https://laravel.com/docs)                                    | REST API and business logic   |
+| [Laravel Sanctum](https://laravel.com/docs/sanctum)                    | SPA authentication            |
+| [Spatie Laravel Permission](https://spatie.be/docs/laravel-permission) | Roles and permissions         |
+| [Eloquent ORM](https://laravel.com/docs/eloquent)                      | Data models and relationships |
 
 ### Database
 
-[![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat)](https://dev.mysql.com/doc/)
+| Technology                                                | Intended purpose            |
+| --------------------------------------------------------- | --------------------------- |
+| [MySQL](https://dev.mysql.com/doc/)                       | Primary relational database |
+| [Laravel migrations](https://laravel.com/docs/migrations) | Database schema changes     |
+| [Laravel seeders](https://laravel.com/docs/seeding)       | Development data            |
 
 ### Development and infrastructure
 
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat)](https://docs.docker.com/)
-[![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?style=flat)](https://docs.docker.com/compose/)
-[![Git](https://img.shields.io/badge/Git-F05032?style=flat)](https://git-scm.com/doc)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat)](https://docs.github.com/)
-[![Composer](https://img.shields.io/badge/Composer-885630?style=flat)](https://getcomposer.org/doc/)
-[![npm](https://img.shields.io/badge/npm-CB3837?style=flat)](https://docs.npmjs.com/)
+| Tool                                                                                    | Intended purpose                  |
+| --------------------------------------------------------------------------------------- | --------------------------------- |
+| [Docker](https://docs.docker.com/) / [Docker Compose](https://docs.docker.com/compose/) | Containerized local development   |
+| [Git](https://git-scm.com/doc) / [GitHub](https://docs.github.com/)                     | Version control and collaboration |
+| [Composer](https://getcomposer.org/doc/)                                                | PHP dependencies                  |
+| [Node.js](https://nodejs.org/) / [npm](https://docs.npmjs.com/)                         | Frontend tooling and dependencies |
 
 ### Planned supporting technologies
 
-[![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat)](https://redis.io/docs/)
-[![Laravel Queues](https://img.shields.io/badge/Laravel%20Queues-FF2D20?style=flat)](https://laravel.com/docs/queues)
-[![Reverb](https://img.shields.io/badge/Laravel%20Reverb-FF2D20?style=flat)](https://laravel.com/docs/reverb)
-[![Echo](https://img.shields.io/badge/Laravel%20Echo-FF2D20?style=flat)](https://laravel.com/docs/broadcasting)
-[![Meilisearch](https://img.shields.io/badge/Meilisearch-FF5CAA?style=flat)](https://www.meilisearch.com/docs)
+| Technology                                            | Intended purpose             |
+| ----------------------------------------------------- | ---------------------------- |
+| [Redis](https://redis.io/docs/)                       | Caching and queue support    |
+| [Laravel Queues](https://laravel.com/docs/queues)     | Background processing        |
+| [Laravel Reverb](https://laravel.com/docs/reverb)     | Real-time broadcasting       |
+| [Laravel Echo](https://laravel.com/docs/broadcasting) | Frontend event subscriptions |
+| [Meilisearch](https://www.meilisearch.com/docs)       | Global search                |
 
-Redis is intended for caching and queue support, Laravel Queues for background processing, Reverb and Echo for real-time events, and Meilisearch for global search. None is configured in the current repository.
+These integrations are unconfigured. Dependency versions remain unverified until manifests are added. Vue 3 is the specified frontend major version.
 
-## Architecture
+---
 
-The intended architecture is a **modular monolith**. Laravel will host the REST API and business modules in one backend application. A Vue and TypeScript SPA will provide staff and client interfaces. MySQL will hold the primary relational data.
+## Core features
 
-The diagram shows the proposed request flow and optional supporting services. All application components and integrations are planned.
+All features below are planned. No business modules are implemented in the current repository.
+
+### 1. User and Access Management
+
+- Staff and client accounts, including account status management.
+- Authentication and session management.
+- Role assignment and granular permissions.
+- Audit logging for relevant administrative and business activity.
+
+### 2. Client Management
+
+- Company records, contacts, and centralized client profiles.
+- Client 360-degree timeline and relationship history.
+- Custom fields and document management.
+- Client import and export.
+
+### 3. Sales and CRM
+
+- Lead management and assignment.
+- Sales pipelines, stages, deal tracking, and visualization.
+- Sales tasks, activities, and calendars.
+- Meeting scheduling, booking links, and web-to-lead forms.
+
+### 4. Quotations and Billing
+
+- Product and service catalogue.
+- Quotations with priced items, approvals, and e-signatures.
+- Invoices, payment recording and allocation, and payment status tracking.
+- Payment reminders and credit notes.
+
+### 5. Customer Support
+
+- Ticket creation, assignment, priorities, and status tracking.
+- Internal notes and customer conversations.
+- Service-level agreements (SLAs), escalation, and satisfaction surveys.
+
+### 6. Client Portal
+
+- Client authentication, dashboard, and profile.
+- Access to permitted quotations, invoices, and documents.
+- Support ticket submission, tracking, and communication.
+
+### 7. Automation and Business Intelligence
+
+- Visual workflows with triggers, conditions, and actions.
+- Real-time updates and client health scoring.
+- Dashboards, sales and financial reports, custom reporting, and exports.
+- Sales targets, leaderboards, and global search.
+- Custom fields, APIs, webhooks, and progressive web app capabilities.
+
+---
+
+## System architecture
+
+The intended modular monolith keeps business modules within one Laravel backend. The Vue SPA will communicate with it through Axios. MySQL will store relational business data. Supporting services shown in the diagram are planned.
 
 ```mermaid
 flowchart TD
@@ -87,83 +202,75 @@ flowchart TD
     Q -. "queue backend" .-> R[("Redis · planned")]
     MOD -. "cache" .-> R
     MOD -. "broadcast events" .-> REV["Laravel Reverb · planned"]
-    REV -. "real-time events via Echo" .-> UI
+    REV -. "events via Echo" .-> UI
     MOD -. "search indexing and queries" .-> SEARCH["Meilisearch · planned"]
 ```
 
-Laravel is intended to own validation, business rules, data access, workflow processing, file handling, audit records, and reporting calculations. The SPA will handle navigation, state, forms, API requests, dashboards, and client portal views. Business decisions and access controls belong on the backend.
+Laravel will own business rules, request validation, data access, file handling, workflows, audit records, and reporting calculations. The SPA will manage navigation, forms, state, API communication, dashboards, and portal views.
+
+### Repository structure
+
+The current tracked tree contains only the README.
+
+```text
+ClientSphere/
+└── README.md
+```
+
+There are no backend or frontend directories, manifests, routes, models, controllers, middleware, migrations, seeders, tests, environment examples, or Docker files yet.
 
 ## Roles and access
 
-The design calls for role-based access control (RBAC) with granular permissions managed through Spatie Laravel Permission. The roles below describe responsibilities. Detailed permissions remain to be defined.
+The planned role-based access control (RBAC) model uses granular permissions. The table describes responsibilities. Detailed permission assignments remain to be defined.
 
-| Role                | Intended responsibilities                                                          |
-| ------------------- | ---------------------------------------------------------------------------------- |
-| Super Administrator | Platform administration, users, roles, permissions, and company settings           |
-| Manager             | Business oversight, team coordination, approvals, and management reporting         |
-| Sales Staff         | Leads, deals, pipelines, quotations, and sales activities                          |
-| Support Staff       | Ticket assignment and resolution, SLA monitoring, and client communication         |
-| Finance Staff       | Invoices, payments, financial records, and billing activities                      |
-| Client              | Access to permitted client records, documents, communication, and support requests |
+| Role                | Intended responsibilities                                                |
+| ------------------- | ------------------------------------------------------------------------ |
+| Super Administrator | Platform administration, users, roles, permissions, and company settings |
+| Manager             | Business oversight, team coordination, approvals, and management reports |
+| Sales Staff         | Leads, deals, pipelines, quotations, and sales activities                |
+| Support Staff       | Ticket assignment and resolution, SLA monitoring, and communication      |
+| Finance Staff       | Invoices, payments, financial records, and billing                       |
+| Client              | Permitted client records, documents, communication, and support requests |
 
-The backend must enforce authorization for each relevant operation. Frontend navigation can reflect permissions, but it cannot establish access rights.
+## Security requirements
 
-## Platform modules
+The design calls for Sanctum authentication, session management, password hashing, backend authorization, granular permissions, request validation, CSRF protection, and an appropriate CORS policy. Client data must be isolated by permitted records, including documents. Sensitive business and financial data require restricted access. Relevant activity should be audited.
 
-All capabilities in this section are **planned**. No business modules, routes, models, or interfaces are present in the current repository.
+These are design requirements. No application code is present to verify operational protections.
 
-| Module                               | Intended capabilities                                                                                                                                                                                                                                                 |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User and access management           | Staff and client accounts, account status, authentication and sessions, roles, granular permissions, role assignment, and audit logging                                                                                                                               |
-| Client management                    | Company and client records, contacts, centralized profiles, a 360-degree timeline, custom fields, documents, import and export, and relationship history                                                                                                              |
-| Sales and CRM                        | Leads and assignment, pipelines and stages, deals, pipeline visualization, tasks and activities, calendars, meeting scheduling and booking links, and web-to-lead forms                                                                                               |
-| Quotations and billing               | Product and service catalogue, quotations and priced items, approvals, e-signatures, invoices, payment recording and allocation, payment status, reminders, and credit notes                                                                                          |
-| Customer support                     | Ticket creation and assignment, priorities and statuses, internal notes, customer conversations, SLAs, escalation, and satisfaction surveys                                                                                                                           |
-| Client portal                        | Client authentication, dashboard and profile, permitted quotations and invoices, documents, ticket submission and tracking, and client-facing communication                                                                                                           |
-| Automation and business intelligence | Visual workflows, triggers, conditions and actions, real-time updates, client health scoring, dashboards, sales and financial reports, custom reports and exports, sales targets, leaderboards, global search, custom fields, APIs and webhooks, and PWA capabilities |
+---
 
-Client records and documents must be scoped to the external client's permitted data throughout the portal and API.
+## Getting started
 
-## Development roadmap
+There is no runnable application yet. The following bootstrap sequence is proposed for foundation work. Revisit it when the application and dependency manifests are committed.
 
-The six phases sequence work toward the full platform. The repository does not yet contain evidence of implementation in any phase.
+### Prerequisites
 
-| Phase                                    | Scope                                                                                                                                                            | Status  |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1 · Foundation                           | Backend and frontend setup, database, authentication and sessions, users, roles and permissions, company settings, audit logging, Docker development environment | Planned |
-| 2 · Client management                    | Companies, contacts, profiles, timeline, custom fields, documents, import and export                                                                             | Planned |
-| 3 · Sales and CRM                        | Leads and assignment, pipelines, deals, tasks, calendar, meeting booking, web-to-lead forms                                                                      | Planned |
-| 4 · Billing and financial management     | Catalogue, quotations and approvals, e-signatures, invoices, payments and allocation, reminders, credit notes                                                    | Planned |
-| 5 · Support and client portal            | Tickets and assignment, SLAs, escalation, surveys, client portal, documents and support interactions                                                             | Planned |
-| 6 · Automation and business intelligence | Workflows, triggers and conditions, real-time updates, health scores, dashboards, reports, targets, leaderboards, global search, insights                        | Planned |
+The intended tools are PHP, Composer, Node.js with npm, MySQL, and Git. Docker and Docker Compose are planned for local development. Exact version requirements are not pinned.
 
-## Local development
-
-### Clone the repository
-
-The configured Git remote identifies the repository as follows.
+### 1. Clone the repository
 
 ```powershell
 git clone https://github.com/SuadAbrar/ClientSphere.git
 cd ClientSphere
 ```
 
-### Backend bootstrap
+### 2. Backend setup
 
-The following commands would create a new Laravel application in `backend` when starting the foundation work. They are not needed when working with an existing scaffold.
+To create the initial Laravel scaffold in the repository root, when starting foundation development.
 
 ```powershell
 composer create-project laravel/laravel backend
 cd backend
 ```
 
-Once the application is committed, install its dependencies from `backend` with `composer install`. Create `.env` from `.env.example` if the scaffold provides it and no local `.env` exists.
+For an existing scaffold, install dependencies with `composer install`. If `.env.example` exists and `.env` does not, copy the example.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Create a local MySQL database and enter its connection details in `backend/.env`. Example values below are placeholders for local configuration.
+Create a local MySQL database named `clientsphere` and update the connection values in `backend/.env`. Replace the placeholder credentials with your local database credentials.
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -174,16 +281,18 @@ DB_USERNAME=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Initialize the Laravel application key as part of the scaffold's environment setup. After configuring the database, run migrations and start the development server from `backend`.
+Initialize the Laravel application key during environment setup. Once the database is configured, run migrations and start the development server from `backend`.
 
 ```powershell
 php artisan migrate
 php artisan serve
 ```
 
-### Frontend bootstrap
+The usual development address is `http://localhost:8000`. No seeders exist yet. Once seeders are available, `php artisan db:seed` can populate the development database.
 
-From the repository root, the Vue scaffolder can create the proposed `frontend` directory. Select TypeScript when prompted and consider Vue Router and Pinia. Tailwind CSS and Axios will require integration during foundation work.
+### 3. Frontend setup
+
+From the repository root, the Vue scaffolder can create the proposed frontend. Select TypeScript and consider Vue Router and Pinia when prompted.
 
 ```powershell
 npm create vue@latest frontend
@@ -192,24 +301,71 @@ npm install
 npm run dev
 ```
 
-### Docker
+The scaffold typically starts Vite at `http://localhost:5173`. Axios and Tailwind CSS will require integration during foundation work. The API base URL environment variable will be defined with the frontend API client.
 
-## Security architecture
+### 4. Docker
 
-The following are design requirements. No application code is present to verify that any protection is operational.
+Docker Compose is planned. No Dockerfile or Compose configuration exists yet, so container build, startup, migration, logging, and shutdown commands are unavailable.
 
-| Area                  | Intended approach                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| Identity and sessions | Laravel Sanctum for SPA authentication, password hashing, and session management                       |
-| Access control        | Backend authorization with roles and granular permissions                                              |
-| Requests              | Server-side validation, CSRF protection, and an appropriate CORS policy                                |
-| Data protection       | Client-specific record isolation and restricted access to sensitive business, financial, and file data |
-| Accountability        | Audit logging for relevant business and administrative activity                                        |
+---
 
-## Testing strategy
+## Testing
 
-| Layer                      | Planned coverage                                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Backend                    | Unit and feature tests, API endpoints, database behavior, authentication, permissions, and business rules                |
-| Frontend                   | Components, views, state management, form feedback, and API integration                                                  |
-| Integration and end-to-end | SPA and API interaction, role-specific access, client data isolation, and critical sales, billing, and support workflows |
+No test dependencies, configuration, or test files are present. No test results are available.
+
+| Layer                      | Planned coverage                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Backend                    | Unit and feature tests, API endpoints, database behavior, authentication, permissions, and business rules |
+| Frontend                   | Components, views, state management, form validation feedback, and API integration                        |
+| Integration and end-to-end | SPA/API interaction, role-specific access, client data isolation, and critical business workflows         |
+
+Record test commands once tools and scripts are committed. Test changes before review and verify integrated workflows before merging.
+
+---
+
+## Development roadmap
+
+The six phases sequence work toward the full platform.
+
+| Phase                                    | Scope                                                                                                     | Status  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
+| 1 · Foundation                           | Backend, frontend, database, authentication, users, roles, company settings, audit logging, Docker        | Planned |
+| 2 · Client management                    | Companies, contacts, profiles, timeline, custom fields, documents, import and export                      | Planned |
+| 3 · Sales and CRM                        | Leads, assignment, pipelines, deals, tasks, calendars, booking, web-to-lead forms                         | Planned |
+| 4 · Billing and financial management     | Catalogue, quotations, approvals, e-signatures, invoices, payments, allocation, reminders, credit notes   | Planned |
+| 5 · Support and client portal            | Tickets, assignment, SLAs, escalation, surveys, client documents and communication                        | Planned |
+| 6 · Automation and business intelligence | Workflows, triggers, real-time updates, health scores, dashboards, reports, targets, leaderboards, search | Planned |
+
+---
+
+## Design philosophy
+
+- **Consistency** — Maintain coherent records across the client lifecycle.
+- **Traceability** — Preserve relevant business activity and document history.
+- **Maintainability** — Separate module responsibilities and business rules.
+- **Usability** — Keep information-heavy screens clear and accessible.
+- **Scalability** — Use modular boundaries and supporting services as needs grow.
+
+## Future enhancements
+
+Potential extensions include AI-assisted business insights, intelligent client health analysis, predictive sales insights, advanced workflow automation, additional third-party integrations, advanced analytics, and expanded reporting. These are future possibilities without an implementation commitment.
+
+---
+
+## Project information
+
+| Item               | Details                                         |
+| ------------------ | ----------------------------------------------- |
+| Project name       | ClientSphere                                    |
+| Application        | Enterprise CRM and Business Management Platform |
+| Business scenario  | NexaSoft Solutions, fictional company           |
+| Location           | Addis Ababa, Ethiopia                           |
+| Architecture       | Modular monolith with separate SPA and REST API |
+| Frontend           | Vue 3 + TypeScript, planned                     |
+| Backend            | Laravel + PHP, planned                          |
+| Database           | MySQL, planned                                  |
+| Development status | Planning                                        |
+
+<p align="center">
+  <strong>ClientSphere — Client relationships and business operations in one workspace.</strong>
+</p>
