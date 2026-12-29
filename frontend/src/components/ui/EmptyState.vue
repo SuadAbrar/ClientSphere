@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import { Inbox } from 'lucide-vue-next'
+defineProps<{ title: string; description: string }>()
+</script>
+<template>
+  <div class="empty-state"><span class="empty-icon"><Inbox :size="23" /></span><h2>{{ title }}</h2><p>{{ description }}</p></div>
+</template>
