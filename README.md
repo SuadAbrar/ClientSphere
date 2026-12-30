@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Project-ClientSphere-123B35?style=for-the-badge" alt="ClientSphere" />
-  <img src="https://img.shields.io/badge/Status-Planning-0F766E?style=for-the-badge" alt="Planning" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-0F766E?style=for-the-badge" alt="In Development" />
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
   Designed around NexaSoft Solutions, a fictional software services company in Addis Ababa, Ethiopia.
 </p>
 
-The badges represent the intended stack. The repository currently contains documentation only. No application, dependencies, or infrastructure have been implemented here.
+The badges represent the intended stack. The Laravel API and Vue application are under development. Docker provides a local development environment for the application and MySQL.
 
 ---
 
@@ -54,6 +54,7 @@ The badges represent the intended stack. The repository currently contains docum
 - [Roles and access](#roles-and-access)
 - [Security requirements](#security-requirements)
 - [Getting started](#getting-started)
+- [Docker development](#docker-development)
 - [Testing](#testing)
 - [Development roadmap](#development-roadmap)
 - [Design philosophy](#design-philosophy)
@@ -210,14 +211,18 @@ Laravel will own business rules, request validation, data access, file handling,
 
 ### Repository structure
 
-The current tracked tree contains only the README.
+The main application directories and local development configuration are shown below.
 
 ```text
 ClientSphere/
+├── backend/       # Laravel API
+├── frontend/      # Vue and Vite application
+├── compose.yaml   # Local development services
+├── .env.docker.example
 └── README.md
 ```
 
-There are no backend or frontend directories, manifests, routes, models, controllers, middleware, migrations, seeders, tests, environment examples, or Docker files yet.
+The backend contains versioned API routes and database migrations. The frontend contains the Vue application, routing, layouts, and shared UI components.
 
 ## Roles and access
 
@@ -236,82 +241,123 @@ The planned role-based access control (RBAC) model uses granular permissions. Th
 
 The design calls for Sanctum authentication, session management, password hashing, backend authorization, granular permissions, request validation, CSRF protection, and an appropriate CORS policy. Client data must be isolated by permitted records, including documents. Sensitive business and financial data require restricted access. Relevant activity should be audited.
 
-These are design requirements. No application code is present to verify operational protections.
+These are product requirements for the authentication and business modules.
 
 ---
 
 ## Getting started
 
-There is no runnable application yet. The following bootstrap sequence is proposed for foundation work. Revisit it when the application and dependency manifests are committed.
+The Laravel API lives in `backend/` and the Vue application in `frontend/`. For a shared local setup, use [Docker development](#docker-development).
+
+For development without Docker, install the PHP and Node.js versions compatible with the project manifests, Composer, npm, and MySQL. Install dependencies in each directory with `composer install` and `npm ci` respectively. Configure the backend's local environment and database, run `php artisan migrate` from `backend/`, then start Laravel with `php artisan serve` and Vite with `npm run dev` from `frontend/`. The Vite development proxy forwards API requests to the local Laravel server.
+
+## Docker development
+
+Docker Compose runs the Laravel API, Vue development server, and MySQL together. Source directories are mounted for local editing, and MySQL data is stored in a named volume.
 
 ### Prerequisites
 
-The intended tools are PHP, Composer, Node.js with npm, MySQL, and Git. Docker and Docker Compose are planned for local development. Exact version requirements are not pinned.
+- Git
+- Docker Desktop or Docker Engine with Docker Compose
+- An available local port 8000 for Laravel and 5173 for Vite
 
-### 1. Clone the repository
+The backend image uses PHP 8.4 with Composer and the MySQL extension. The current Composer lockfile requires PHP 8.4.1 or newer.
 
-```powershell
-git clone https://github.com/SuadAbrar/ClientSphere.git
-cd ClientSphere
-```
+### First-time setup
 
-### 2. Backend setup
-
-To create the initial Laravel scaffold in the repository root, when starting foundation development.
+From the repository root, create the local environment files if they do not already exist.
 
 ```powershell
-composer create-project laravel/laravel backend
-cd backend
+Copy-Item .env.docker.example .env.docker
+Copy-Item backend/.env.example backend/.env
 ```
 
-For an existing scaffold, install dependencies with `composer install`. If `.env.example` exists and `.env` does not, copy the example.
+Edit `.env.docker` and replace the example database passwords with local values. Keep the local environment files out of Git. Complete Laravel's normal local environment initialization before starting the services.
+
+If the default host ports are already in use, change `BACKEND_PORT` and `FRONTEND_PORT` in `.env.docker`. The application ports inside the containers remain 8000 and 5173.
+
+Compose passes the database settings to Laravel. Inside the Docker network, the database hostname is `db`. The browser uses the Vite proxy at `/api/v1`, which forwards requests to the backend service.
+
+Validate and start the services.
 
 ```powershell
-Copy-Item .env.example .env
+docker compose --env-file .env.docker config --quiet
+docker compose --env-file .env.docker up -d --build
+docker compose --env-file .env.docker ps
 ```
 
-Create a local MySQL database named `clientsphere` and update the connection values in `backend/.env`. Replace the placeholder credentials with your local database credentials.
+The first start downloads images and installs PHP and JavaScript dependencies. Wait for the backend and frontend to finish starting before continuing. Dependency directories and download caches use named volumes. The frontend reinstalls dependencies when its lockfile changes.
 
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=clientsphere
-DB_USERNAME=your_database_user
-DB_PASSWORD=your_database_password
-```
-
-Initialize the Laravel application key during environment setup. Once the database is configured, run migrations and start the development server from `backend`.
+Run the migrations.
 
 ```powershell
-php artisan migrate
-php artisan serve
+docker compose --env-file .env.docker exec backend php artisan migrate
+docker compose --env-file .env.docker exec backend php artisan migrate:status
 ```
 
-The usual development address is `http://localhost:8000`. No seeders exist yet. Once seeders are available, `php artisan db:seed` can populate the development database.
+### Application addresses
 
-### 3. Frontend setup
+| Service | Address |
+| --- | --- |
+| Vue | http://localhost:5173 |
+| Laravel health endpoint | http://localhost:8000/api/v1/health |
+| API through Vite | http://localhost:5173/api/v1/health |
+| MySQL | Internal Compose service `db` on port 3306 |
 
-From the repository root, the Vue scaffolder can create the proposed frontend. Select TypeScript and consider Vue Router and Pinia when prompted.
+Use your configured host ports in these URLs if you changed them in `.env.docker`.
+
+The health endpoint reports API availability. Successful migrations or `php artisan db:show --database=mysql` inside the backend container also confirm database connectivity.
+
+### Daily commands
+
+Run these from the repository root.
 
 ```powershell
-npm create vue@latest frontend
-cd frontend
-npm install
-npm run dev
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs -f
+docker compose --env-file .env.docker down
 ```
 
-The scaffold typically starts Vite at `http://localhost:5173`. Axios and Tailwind CSS will require integration during foundation work. The API base URL environment variable will be defined with the frontend API client.
+Rebuild after changing a Dockerfile.
 
-### 4. Docker
+```powershell
+docker compose --env-file .env.docker up -d --build
+```
 
-Docker Compose is planned. No Dockerfile or Compose configuration exists yet, so container build, startup, migration, logging, and shutdown commands are unavailable.
+### Verify persistence
+
+After running migrations, stop and start the services again, then check the migration status.
+
+```powershell
+docker compose --env-file .env.docker down
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker exec backend php artisan migrate:status
+```
+
+The `mysql-data` volume retains the database across normal stops and starts. The `down -v` option removes named volumes and their data.
+
+### Troubleshooting
+
+Inspect individual service logs if startup fails.
+
+```powershell
+docker compose --env-file .env.docker logs backend
+docker compose --env-file .env.docker logs frontend
+docker compose --env-file .env.docker logs db
+```
+
+Check that Docker is running, the configured host ports are available, and the local environment file has been created. If dependency downloads time out, check connectivity and restart the affected service. The download caches persist across normal container restarts.
+
+### Developer verification
+
+Each developer should run the first-time setup on their own machine, open the Vue and API addresses, run migrations, and confirm migration status persists after restarting. Record the results in the pull request.
 
 ---
 
 ## Testing
 
-No test dependencies, configuration, or test files are present. No test results are available.
+The backend includes PHPUnit configuration and example tests. The frontend provides a TypeScript check through `npm run typecheck`. Broader coverage is planned below.
 
 | Layer                      | Planned coverage                                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -361,10 +407,10 @@ Potential extensions include AI-assisted business insights, intelligent client h
 | Business scenario  | NexaSoft Solutions, fictional company           |
 | Location           | Addis Ababa, Ethiopia                           |
 | Architecture       | Modular monolith with separate SPA and REST API |
-| Frontend           | Vue 3 + TypeScript, planned                     |
-| Backend            | Laravel + PHP, planned                          |
-| Database           | MySQL, planned                                  |
-| Development status | Planning                                        |
+| Frontend           | Vue 3 + TypeScript                               |
+| Backend            | Laravel + PHP                                   |
+| Database           | MySQL                                           |
+| Development status | In development                                  |
 
 <p align="center">
   <strong>ClientSphere — Client relationships and business operations in one workspace.</strong>
