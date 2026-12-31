@@ -49,6 +49,7 @@ The current foundation includes:
 - Stateful SPA authentication with Laravel Sanctum (login, logout, current user, account status checks).
 - Role-based access control with six system roles, granular permissions, policies, middleware, and role-assignment API/CLI support.
 - Company settings foundation for general business information and logo storage.
+- Audit logging for authentication events and administrative changes.
 - API routing under `/api/v1`, a health endpoint, and consistent JSON responses.
 - Vue 3 staff and portal application shells with routing, state management, and API client setup.
 - Placeholder module directories for future client, sales, billing, support, and automation features.
@@ -126,10 +127,10 @@ The API runs at `http://localhost:8000` with routes under `/api/v1`.
 
 If the frontend runs on a different origin, update `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` in `backend/.env`.
 
-Optionally assign the first administrator to an existing user:
+Create the initial Super Administrator interactively:
 
 ```powershell
-php artisan rbac:assign-role admin@example.com super-administrator
+php artisan rbac:create-super-admin
 ```
 
 ### 3. Frontend setup

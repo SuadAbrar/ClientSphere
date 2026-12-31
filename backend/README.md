@@ -83,6 +83,8 @@ The API is available at `http://localhost:8000`, with routes prefixed by `/api/v
 | PUT | `/api/v1/company-settings` | `settings.update` | Update company settings |
 | POST | `/api/v1/company-settings/logo` | `settings.update` | Upload or replace the company logo |
 | DELETE | `/api/v1/company-settings/logo` | `settings.update` | Remove the company logo |
+| GET | `/api/v1/audit-logs` | `audit-logs.view` | List audit logs with optional filters |
+| GET | `/api/v1/audit-logs/{auditLog}` | `audit-logs.view` | Retrieve one audit log record |
 
 Responses use the shared structure `{ success, message, data }` on success and `{ success, message, errors }` on failure.
 
@@ -118,7 +120,13 @@ php artisan db:seed --class="Database\Seeders\Rbac\RolePermissionSeeder"
 php artisan permission:cache-reset
 ```
 
-Seeding creates no administrator account and assigns no roles to the sample user. Assign an existing role to an existing user explicitly:
+Seeding creates no administrator account and assigns no roles to the sample user. Create the initial active Super Administrator interactively:
+
+```powershell
+php artisan rbac:create-super-admin
+```
+
+The command prompts for name, email, and a hidden strong password. Use `--force` only to intentionally create an additional Super Administrator. To assign a role to an existing user explicitly:
 
 ```powershell
 php artisan rbac:assign-role admin@example.com super-administrator
@@ -171,6 +179,26 @@ Access rules:
 
 Additional company fields can be added later through additive migrations and exposed through the same model, service, and resource without changing existing endpoints.
 
+## Audit logging
+
+Authentication events (`auth.login.succeeded`, `auth.login.failed`, `auth.logout`) and administrative changes (`users.bootstrapped`, `users.roles.updated`, `company-settings.updated`, `company-settings.logo.updated`, `company-settings.logo.removed`) are recorded in `audit_logs`.
+
+Retrieval requires `audit-logs.view` (Super Administrator). `GET /api/v1/audit-logs` supports `action`, `actor_id`, `auditable_type`, `auditable_id`, `from`, `to`, and `per_page` filters. There are no create, update, or delete endpoints.
+
+Future modules should add an `App\Enums\AuditAction` case and record after successful persistence through `App\Services\AuditLogService`:
+
+```php
+$this->auditLog->record(
+    AuditAction::CompanySettingsUpdated,
+    actor: $request->user(),
+    auditable: $updated,
+    beforeValues: $before,
+    afterValues: $after,
+);
+```
+
+Pass only relevant arrays. The service recursively redacts sensitive keys such as passwords, tokens, secrets, authorization, cookie, session, and CSRF fields, and reports write failures without interrupting the operation.
+
 ## Testing
 
 ```powershell
@@ -178,5 +206,6 @@ php artisan test
 php artisan test tests/Feature/Auth
 php artisan test tests/Feature/Rbac
 php artisan test tests/Feature/CompanySettings
+php artisan test tests/Feature/AuditLogs
 vendor\bin\pint --test
 ```
