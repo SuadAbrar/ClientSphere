@@ -48,6 +48,7 @@ The current foundation includes:
 
 - Stateful SPA authentication with Laravel Sanctum (login, logout, current user, account status checks).
 - Role-based access control with six system roles, granular permissions, policies, middleware, and role-assignment API/CLI support.
+- Company settings foundation for general business information and logo storage.
 - API routing under `/api/v1`, a health endpoint, and consistent JSON responses.
 - Vue 3 staff and portal application shells with routing, state management, and API client setup.
 - Placeholder module directories for future client, sales, billing, support, and automation features.
@@ -106,13 +107,14 @@ DB_USERNAME=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Run migrations and seed the database:
+Run migrations, seed the database, and create the public storage link for company logos:
 
 ```powershell
 php artisan migrate --seed
+php artisan storage:link
 ```
 
-Seeding creates the system roles and permissions and a local sample user (`test@example.com`) without assigning it a role.
+Seeding creates the system roles and permissions and a local sample user (`test@example.com`) without assigning it a role. Company logos use the `public` disk by default; override `COMPANY_LOGO_DISK` in `backend/.env` to use another configured disk.
 
 Start the API server:
 
@@ -167,5 +169,5 @@ npm run build
 
 ## Further documentation
 
-- [`backend/README.md`](backend/README.md) — backend setup, API endpoints, authentication, and RBAC details.
+- [`backend/README.md`](backend/README.md) — backend setup, API endpoints, authentication, RBAC, and company settings details.
 - [`frontend/README.md`](frontend/README.md) — frontend setup, scripts, and structure.
