@@ -34,7 +34,9 @@ class LoginTest extends TestCase
             ->assertJsonPath('data.id', $user->id)
             ->assertJsonPath('data.name', 'Staff Member')
             ->assertJsonPath('data.email', 'staff@example.com')
-            ->assertJsonPath('data.status', User::STATUS_ACTIVE);
+            ->assertJsonPath('data.status', User::STATUS_ACTIVE)
+            ->assertJsonPath('data.roles', [])
+            ->assertJsonPath('data.permissions', []);
 
         $this->assertAuthenticatedAs($user, 'web');
     }

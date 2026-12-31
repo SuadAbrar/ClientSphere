@@ -31,6 +31,8 @@ class CurrentUserTest extends TestCase
             ->assertJsonPath('data.name', 'Portal User')
             ->assertJsonPath('data.email', 'portal@example.com')
             ->assertJsonPath('data.status', User::STATUS_ACTIVE)
+            ->assertJsonPath('data.roles', [])
+            ->assertJsonPath('data.permissions', [])
             ->assertJsonStructure([
                 'success',
                 'message',
@@ -40,6 +42,8 @@ class CurrentUserTest extends TestCase
                     'email',
                     'email_verified_at',
                     'status',
+                    'roles',
+                    'permissions',
                     'created_at',
                     'updated_at',
                 ],
