@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogs\AuditLogController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Settings\CompanySettingController;
 use App\Http\Controllers\Users\UserRoleController;
@@ -38,4 +39,11 @@ Route::middleware(['auth:sanctum', 'account.active'])->prefix('company-settings'
         ->middleware('permission:settings.update');
     Route::delete('/logo', [CompanySettingController::class, 'deleteLogo'])
         ->middleware('permission:settings.update');
+});
+
+Route::middleware(['auth:sanctum', 'account.active'])->prefix('audit-logs')->group(function () {
+    Route::get('/', [AuditLogController::class, 'index'])
+        ->middleware('permission:audit-logs.view');
+    Route::get('/{auditLog}', [AuditLogController::class, 'show'])
+        ->middleware('permission:audit-logs.view');
 });
