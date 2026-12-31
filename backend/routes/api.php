@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Users\UserRoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -20,4 +21,9 @@ Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
     });
+});
+
+Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
+    Route::put('/users/{user}/roles', [UserRoleController::class, 'update'])
+        ->middleware('permission:users.assign-role');
 });
