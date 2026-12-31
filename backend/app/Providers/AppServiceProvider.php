@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\SystemRole;
+use App\Models\CompanySetting;
 use App\Models\User;
+use App\Policies\CompanySettingPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(CompanySetting::class, CompanySettingPolicy::class);
 
         RateLimiter::for('login', function (Request $request) {
             $email = Str::lower((string) $request->input('email', ''));
