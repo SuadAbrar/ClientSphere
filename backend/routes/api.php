@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Settings\CompanySettingController;
 use App\Http\Controllers\Users\UserRoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,4 +27,15 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'account.active'])->group(function () {
     Route::put('/users/{user}/roles', [UserRoleController::class, 'update'])
         ->middleware('permission:users.assign-role');
+});
+
+Route::middleware(['auth:sanctum', 'account.active'])->prefix('company-settings')->group(function () {
+    Route::get('/', [CompanySettingController::class, 'show'])
+        ->middleware('permission:settings.view');
+    Route::put('/', [CompanySettingController::class, 'update'])
+        ->middleware('permission:settings.update');
+    Route::post('/logo', [CompanySettingController::class, 'uploadLogo'])
+        ->middleware('permission:settings.update');
+    Route::delete('/logo', [CompanySettingController::class, 'deleteLogo'])
+        ->middleware('permission:settings.update');
 });
