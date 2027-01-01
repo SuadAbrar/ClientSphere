@@ -2,7 +2,19 @@
 
 namespace App\Providers;
 
+use App\Enums\SystemRole;
+use App\Models\AuditLog;
+use App\Models\CompanySetting;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
+use App\Policies\CompanySettingPolicy;
+use App\Policies\UserPolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +31,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::before(function (mixed $user, string $ability): ?bool {
+            if ($ability === 'assignRoles') {
+                return null;
+            }
+
+            if ($user instanceof User
+                && $user->isActive()
+                && $user->hasRole(SystemRole::SuperAdministrator->value)) {
+                return true;
+            }
+
+            return null;
+        });
+
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(CompanySetting::class, CompanySettingPolicy::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
+
+        RateLimiter::for('login', function (Request $request) {
+            $email = Str::lower((string) $request->input('email', ''));
+
+            return Limit::perMinute(5)->by($email.'|'.$request->ip());
+        });
     }
 }

@@ -42,9 +42,9 @@
 
 The badges represent the intended stack. The Laravel API and Vue application are under development. Docker provides a local development environment for the application and MySQL.
 
----
+ClientSphere is a CRM and business management platform for software services companies. It consists of a Laravel REST API and a Vue 3 single-page application for the staff workspace and future client portal.
 
-## Contents
+The current foundation includes:
 
 - [Overview](#overview)
 - [Project objectives](#project-objectives)
@@ -61,13 +61,13 @@ The badges represent the intended stack. The Laravel API and Vue application are
 - [Future enhancements](#future-enhancements)
 - [Project information](#project-information)
 
-## Overview
+## Technologies
 
-**ClientSphere** is an enterprise-oriented CRM and Business Management Platform intended for software development companies and similar service businesses.
+**Backend:** PHP, Laravel, MySQL, Laravel Sanctum, Spatie Laravel Permission.
 
-The platform covers the client lifecycle from lead generation and sales opportunities through onboarding, quotations, approvals, invoicing, payments, and ongoing support. Staff will use a shared workspace for business activities, while clients will have a self-service portal for permitted documents, communication, and support requests.
+**Frontend:** Vue 3, TypeScript, Vite, Pinia, Vue Router, Axios, Tailwind CSS, PrimeVue.
 
-The proposed design uses a Laravel REST API and a separate Vue 3 + TypeScript single-page application within a modular monolith architecture.
+**Development tools:** Composer, npm, PHPUnit, Laravel Pint.
 
 ## Project objectives
 
@@ -359,46 +359,48 @@ Each developer should run the first-time setup on their own machine, open the Vu
 
 The backend includes PHPUnit configuration and example tests. The frontend provides a TypeScript check through `npm run typecheck`. Broader coverage is planned below.
 
-| Layer                      | Planned coverage                                                                                          |
-| -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Backend                    | Unit and feature tests, API endpoints, database behavior, authentication, permissions, and business rules |
-| Frontend                   | Components, views, state management, form validation feedback, and API integration                        |
-| Integration and end-to-end | SPA/API interaction, role-specific access, client data isolation, and critical business workflows         |
+If the frontend runs on a different origin, update `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` in `backend/.env`.
 
-Record test commands once tools and scripts are committed. Test changes before review and verify integrated workflows before merging.
+Create the initial Super Administrator interactively:
 
----
+```powershell
+php artisan rbac:create-super-admin
+```
 
-## Development roadmap
+### 3. Frontend setup
 
-The six phases sequence work toward the full platform.
+From the repository root (in a new terminal):
 
-| Phase                                    | Scope                                                                                                     | Status  |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
-| 1 · Foundation                           | Backend, frontend, database, authentication, users, roles, company settings, audit logging, Docker        | Planned |
-| 2 · Client management                    | Companies, contacts, profiles, timeline, custom fields, documents, import and export                      | Planned |
-| 3 · Sales and CRM                        | Leads, assignment, pipelines, deals, tasks, calendars, booking, web-to-lead forms                         | Planned |
-| 4 · Billing and financial management     | Catalogue, quotations, approvals, e-signatures, invoices, payments, allocation, reminders, credit notes   | Planned |
-| 5 · Support and client portal            | Tickets, assignment, SLAs, escalation, surveys, client documents and communication                        | Planned |
-| 6 · Automation and business intelligence | Workflows, triggers, real-time updates, health scores, dashboards, reports, targets, leaderboards, search | Planned |
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
 
----
+`frontend/.env` defaults to:
 
-## Design philosophy
+```dotenv
+VITE_API_BASE_URL=http://localhost:8000/api
+```
 
-- **Consistency** — Maintain coherent records across the client lifecycle.
-- **Traceability** — Preserve relevant business activity and document history.
-- **Maintainability** — Separate module responsibilities and business rules.
-- **Usability** — Keep information-heavy screens clear and accessible.
-- **Scalability** — Use modular boundaries and supporting services as needs grow.
+## Testing
 
-## Future enhancements
+Backend:
 
-Potential extensions include AI-assisted business insights, intelligent client health analysis, predictive sales insights, advanced workflow automation, additional third-party integrations, advanced analytics, and expanded reporting. These are future possibilities without an implementation commitment.
+```powershell
+cd backend
+php artisan test
+vendor\bin\pint --test
+```
 
----
+Frontend:
 
-## Project information
+```powershell
+cd frontend
+npm run typecheck
+npm run build
+```
 
 | Item               | Details                                         |
 | ------------------ | ----------------------------------------------- |
@@ -412,6 +414,5 @@ Potential extensions include AI-assisted business insights, intelligent client h
 | Database           | MySQL                                           |
 | Development status | In development                                  |
 
-<p align="center">
-  <strong>ClientSphere — Client relationships and business operations in one workspace.</strong>
-</p>
+- [`backend/README.md`](backend/README.md) — backend setup, API endpoints, authentication, RBAC, and company settings details.
+- [`frontend/README.md`](frontend/README.md) — frontend setup, scripts, and structure.

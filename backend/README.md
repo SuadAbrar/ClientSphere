@@ -1,36 +1,37 @@
 # ClientSphere Backend
 
-Laravel API for the ClientSphere CRM and Business Management Platform. The backend is being built as a modular monolith for the fictional NexaSoft Solutions business scenario.
+Laravel REST API for the ClientSphere CRM and Business Management Platform. It provides the backend foundation for authentication, role-based access control, company settings, and future business modules.
 
 ## Current scope
 
-The backend foundation includes API routing under `/api/v1`, a health endpoint, and a reusable JSON response helper. Business module directories are placeholders for future work.
+- API routing under `/api/v1` with a health endpoint.
+- Stateful SPA authentication with Laravel Sanctum and session cookies.
+- Account status enforcement for `active`, `inactive`, and `disabled` users.
+- Role and permission management with Spatie Laravel Permission.
+- Company settings storage, retrieval, updates, and logo management.
+- Consistent JSON responses through `App\Services\ApiResponse`.
+- Automated authentication, RBAC, and company settings tests.
+
+Business modules remain placeholders for future development.
 
 ## Prerequisites
 
-- PHP matching `^8.3` and the extensions required by Composer.
-- Composer.
-- MySQL for the local database.
-- Git to obtain the repository.
-
-The dependency constraints are defined in `composer.json`. Laravel is constrained to `^13.17`.
+- PHP `^8.3` with the extensions required by Composer
+- Composer
+- MySQL
+- Git
 
 ## Local setup
 
-Run the following from the repository root.
+Run the following from `backend/`.
 
 ```powershell
-cd backend
 composer install
-```
-
-If `.env` does not already exist, copy the example.
-
-```powershell
 Copy-Item .env.example .env
+php artisan key:generate
 ```
 
-Configure your local MySQL connection in `.env`. Create the `clientsphere` database in MySQL first, and replace the placeholders with your local connection values.
+Create a MySQL database named `clientsphere`, then configure the connection in `.env`.
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -41,139 +42,170 @@ DB_USERNAME=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-Complete Laravel's local environment initialization before starting the application. Then run the migrations against your local database.
+For local SPA requests, keep the Sanctum and session settings aligned with the frontend origin.
 
-```powershell
-php artisan migrate
-php artisan migrate:status
+```dotenv
+APP_URL=http://localhost:8000
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+SANCTUM_STATEFUL_DOMAINS=localhost:5173,127.0.0.1:5173
+SESSION_DRIVER=database
+COMPANY_LOGO_DISK=public
 ```
 
-Start the development server.
+`CORS_ALLOWED_ORIGINS` contains full origins, while `SANCTUM_STATEFUL_DOMAINS` contains host and port values without a scheme. `COMPANY_LOGO_DISK` controls which filesystem disk stores company logos; the default is the `public` disk.
+
+Run migrations, seeders, and create the public storage link for company logos:
+
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+```
+
+Start the development server:
 
 ```powershell
 php artisan serve
 ```
 
-## API versioning and health
+The API is available at `http://localhost:8000`, with routes prefixed by `/api/v1`.
 
-The API prefix is registered in `bootstrap/app.php`. Routes in `routes/api.php` receive the `/api/v1` prefix.
+## API overview
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/health` | Reports that the API route is running |
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/v1/health` | Public | Check that the API is running |
+| POST | `/api/v1/auth/login` | Public, rate limited | Authenticate and create a session |
+| POST | `/api/v1/auth/logout` | Authenticated | End the current session |
+| GET | `/api/v1/auth/me` | Authenticated | Return the current user with roles and permissions |
+| GET | `/sanctum/csrf-cookie` | Public | Obtain the Sanctum CSRF cookie |
+| PUT | `/api/v1/users/{user}/roles` | `users.assign-role` | Replace another user's roles |
+| GET | `/api/v1/company-settings` | `settings.view` | Retrieve company settings |
+| PUT | `/api/v1/company-settings` | `settings.update` | Update company settings |
+| POST | `/api/v1/company-settings/logo` | `settings.update` | Upload or replace the company logo |
+| DELETE | `/api/v1/company-settings/logo` | `settings.update` | Remove the company logo |
+| GET | `/api/v1/audit-logs` | `audit-logs.view` | List audit logs with optional filters |
+| GET | `/api/v1/audit-logs/{auditLog}` | `audit-logs.view` | Retrieve one audit log record |
 
-With the default development server, open http://127.0.0.1:8000/api/v1/health.
+Responses use the shared structure `{ success, message, data }` on success and `{ success, message, errors }` on failure.
 
-The endpoint returns HTTP 200 with the following JSON.
+The role update endpoint expects:
 
 ```json
 {
-  "success": true,
-  "message": "ClientSphere API is running",
-  "data": {
-    "version": "v1"
-  }
+  "roles": ["manager", "sales-staff"]
 }
 ```
 
-This endpoint reports the API route's availability. It does not check MySQL connectivity.
+Requests require an authenticated active account. Users cannot change their own roles, and only a Super Administrator may grant, revoke, or modify the `super-administrator` role.
 
-To list the registered API routes, run
+## Roles and permissions
+
+Initial system roles:
+
+- `super-administrator` — Super Administrator
+- `manager` — Manager
+- `sales-staff` — Sales Staff
+- `support-staff` — Support Staff
+- `finance-staff` — Finance Staff
+- `client` — Client
+
+Permissions use the `module.resource.action` naming convention and the `web` guard. The initial permission set and role matrix are defined in `App\Enums\SystemPermission`, `App\Enums\SystemRole`, and the seeders under `database/seeders/Rbac`.
+
+Seeding is idempotent. Re-run the RBAC seeders or clear cached permissions with:
 
 ```powershell
-php artisan route:list --path=api
+php artisan db:seed --class="Database\Seeders\Rbac\SystemRoleSeeder"
+php artisan db:seed --class="Database\Seeders\Rbac\SystemPermissionSeeder"
+php artisan db:seed --class="Database\Seeders\Rbac\RolePermissionSeeder"
+php artisan permission:cache-reset
 ```
 
-## Folder organization
+Seeding creates no administrator account and assigns no roles to the sample user. Create the initial active Super Administrator interactively:
 
-```text
-backend/
-├── app/
-│   ├── Http/Controllers/
-│   ├── Models/
-│   ├── Modules/
-│   │   ├── Automation/
-│   │   ├── Billing/
-│   │   ├── Clients/
-│   │   ├── Reports/
-│   │   ├── Sales/
-│   │   └── Support/
-│   ├── Providers/
-│   └── Services/
-│       └── ApiResponse.php
-├── bootstrap/
-│   └── app.php
-├── database/
-│   ├── factories/
-│   ├── migrations/
-│   └── seeders/
-├── routes/
-│   └── api.php
-└── tests/
+```powershell
+php artisan rbac:create-super-admin
 ```
 
-This tree highlights the relevant folders and files. Module directories currently contain placeholders. Add module code as each feature is developed. Shared API response formatting lives in `app/Services/ApiResponse.php`.
+The command prompts for name, email, and a hidden strong password. Use `--force` only to intentionally create an additional Super Administrator. To assign a role to an existing user explicitly:
 
-## ClientSphere API response conventions
-
-ClientSphere provides a shared response helper in `App\Services\ApiResponse`. Use it in API controllers and route handlers to keep response fields consistent.
-
-### Successful responses
-
-`ApiResponse::success($data, $message, $status)` returns `success`, `message`, and `data`. The default status is 200 and the default data is `null`.
-
-```php
-use App\Services\ApiResponse;
-
-return ApiResponse::success($client, 'Client retrieved successfully');
+```powershell
+php artisan rbac:assign-role admin@example.com super-administrator
 ```
+
+For local development, the sample user can be assigned a role explicitly:
+
+```powershell
+php artisan rbac:assign-role test@example.com super-administrator
+```
+
+Authorization uses Spatie middleware aliases (`permission`, `role`, `role_or_permission`), Laravel policies such as `App\Policies\UserPolicy`, and an active Super Administrator Gate override. Always order middleware as `auth:sanctum`, `account.active`, then `permission` or `role`.
+
+## Company settings
+
+Company settings are stored as a singleton record in the `company_settings` table and accessed through `App\Services\CompanySettingsService`. Future modules should read or update settings through that service (or the API) rather than querying the model directly.
+
+Supported fields:
+
+| Field | Validation | Notes |
+| --- | --- | --- |
+| `company_name` | Required string, max 150 | Display name used by future documents and branding |
+| `contact_email` | Nullable email, max 255 | General company contact email |
+| `phone` | Nullable string, max 50 | General contact phone number |
+| `address` | Nullable string, max 1000 | Business address |
+| `website` | Nullable HTTP/HTTPS URL, max 255 | Company website |
+| `logo_url` | Read-only response field | Public URL resolved from the stored logo reference |
+
+The API returns `logo_url` instead of exposing the internal `logo_path`. A missing settings record is created automatically as an empty singleton on first access.
+
+`PUT /api/v1/company-settings` performs a full update and requires `company_name`:
 
 ```json
 {
-  "success": true,
-  "message": "Client retrieved successfully",
-  "data": {
-    "id": 1
-  }
+  "company_name": "NexaSoft Solutions",
+  "contact_email": "info@nexasoft.example",
+  "phone": "+251 11 123 4567",
+  "address": "Bole, Addis Ababa, Ethiopia",
+  "website": "https://nexasoft.example"
 }
 ```
 
-### Error responses
+Logo uploads use `multipart/form-data` with a `logo` field. JPEG, PNG, and WebP images up to 2048 KB are accepted and stored under `company/logos` on the configured `COMPANY_LOGO_DISK` disk. Replacing or deleting a logo removes the previous stored file; a failed database update cleans up the newly uploaded file.
 
-`ApiResponse::error($message, $errors, $status)` returns `success`, `message`, and `errors`. The default status is 400 and the default errors value is an empty array.
+Access rules:
 
-```php
-use App\Services\ApiResponse;
+- Retrieval requires `settings.view` (Super Administrator and Manager).
+- Updates and logo changes require `settings.update` (Super Administrator).
+- All endpoints require an authenticated active account.
 
-return ApiResponse::error('Client not found', [], 404);
-```
+Additional company fields can be added later through additive migrations and exposed through the same model, service, and resource without changing existing endpoints.
 
-```json
-{
-  "success": false,
-  "message": "Client not found",
-  "errors": []
-}
-```
+## Audit logging
 
-For validation failures, the `errors` argument can contain field names and lists of messages.
+Authentication events (`auth.login.succeeded`, `auth.login.failed`, `auth.logout`) and administrative changes (`users.bootstrapped`, `users.roles.updated`, `company-settings.updated`, `company-settings.logo.updated`, `company-settings.logo.removed`) are recorded in `audit_logs`.
+
+Retrieval requires `audit-logs.view` (Super Administrator). `GET /api/v1/audit-logs` supports `action`, `actor_id`, `auditable_type`, `auditable_id`, `from`, `to`, and `per_page` filters. There are no create, update, or delete endpoints.
+
+Future modules should add an `App\Enums\AuditAction` case and record after successful persistence through `App\Services\AuditLogService`:
 
 ```php
-return ApiResponse::error('Validation failed', [
-    'name' => ['The name field is required.'],
-], 422);
+$this->auditLog->record(
+    AuditAction::CompanySettingsUpdated,
+    actor: $request->user(),
+    auditable: $updated,
+    beforeValues: $before,
+    afterValues: $after,
+);
 ```
 
-### HTTP status codes
+Pass only relevant arrays. The service recursively redacts sensitive keys such as passwords, tokens, secrets, authorization, cookie, session, and CSRF fields, and reports write failures without interrupting the operation.
 
-| Status | Intended use |
-| --- | --- |
-| 200 | Successful request |
-| 201 | Resource created |
-| 400 | Invalid request or business rule failure |
-| 404 | Resource not found |
-| 422 | Validation failure |
-| 500 | Unexpected server error |
+## Testing
 
-Laravel's exception handling currently requests JSON for API routes. The helper is available for explicit responses. Automatic conversion of framework exceptions to this format remains to be implemented.
-
+```powershell
+php artisan test
+php artisan test tests/Feature/Auth
+php artisan test tests/Feature/Rbac
+php artisan test tests/Feature/CompanySettings
+php artisan test tests/Feature/AuditLogs
+vendor\bin\pint --test
+```
