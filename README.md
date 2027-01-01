@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Project-ClientSphere-123B35?style=for-the-badge" alt="ClientSphere" />
-  <img src="https://img.shields.io/badge/Status-Development-0F766E?style=for-the-badge" alt="Development" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-0F766E?style=for-the-badge" alt="In Development" />
 </p>
 
 <p align="center">
@@ -40,19 +40,26 @@
   Designed around NexaSoft Solutions, a fictional software services company in Addis Ababa, Ethiopia.
 </p>
 
-## What this project does
+The badges represent the intended stack. The Laravel API and Vue application are under development. Docker provides a local development environment for the application and MySQL.
 
 ClientSphere is a CRM and business management platform for software services companies. It consists of a Laravel REST API and a Vue 3 single-page application for the staff workspace and future client portal.
 
 The current foundation includes:
 
-- Stateful SPA authentication with Laravel Sanctum (login, logout, current user, account status checks).
-- Role-based access control with six system roles, granular permissions, policies, middleware, and role-assignment API/CLI support.
-- Company settings foundation for general business information and logo storage.
-- Audit logging for authentication events and administrative changes.
-- API routing under `/api/v1`, a health endpoint, and consistent JSON responses.
-- Vue 3 staff and portal application shells with routing, state management, and API client setup.
-- Placeholder module directories for future client, sales, billing, support, and automation features.
+- [Overview](#overview)
+- [Project objectives](#project-objectives)
+- [Technology stack](#technology-stack)
+- [Core features](#core-features)
+- [System architecture](#system-architecture)
+- [Roles and access](#roles-and-access)
+- [Security requirements](#security-requirements)
+- [Getting started](#getting-started)
+- [Docker development](#docker-development)
+- [Testing](#testing)
+- [Development roadmap](#development-roadmap)
+- [Design philosophy](#design-philosophy)
+- [Future enhancements](#future-enhancements)
+- [Project information](#project-information)
 
 ## Technologies
 
@@ -62,68 +69,295 @@ The current foundation includes:
 
 **Development tools:** Composer, npm, PHPUnit, Laravel Pint.
 
-## Project structure
+## Project objectives
+
+- Centralize client records, contacts, and relationship history.
+- Coordinate sales pipelines, tasks, meetings, and quotations.
+- Track invoices, payments, and financial activity.
+- Manage support requests and client communication.
+- Provide a client portal with access limited to permitted records.
+- Automate repetitive workflows and provide business reporting.
+- Support staff responsibilities through roles and granular permissions.
+
+## Technology stack
+
+### Frontend
+
+| Technology                                         | Intended purpose                                 |
+| -------------------------------------------------- | ------------------------------------------------ |
+| [Vue 3](https://vuejs.org/)                        | Single-page application and interface components |
+| [TypeScript](https://www.typescriptlang.org/docs/) | Static typing                                    |
+| [Vite](https://vite.dev/)                          | Development server and build tooling             |
+| [Pinia](https://pinia.vuejs.org/)                  | Client-side state                                |
+| [Vue Router](https://router.vuejs.org/)            | Navigation                                       |
+| [Axios](https://axios-http.com/docs/intro)         | HTTP communication                               |
+| [Tailwind CSS](https://tailwindcss.com/docs)       | Interface styling                                |
+
+### Backend
+
+| Technology                                                             | Intended purpose              |
+| ---------------------------------------------------------------------- | ----------------------------- |
+| [PHP](https://www.php.net/)                                            | Backend programming language  |
+| [Laravel](https://laravel.com/docs)                                    | REST API and business logic   |
+| [Laravel Sanctum](https://laravel.com/docs/sanctum)                    | SPA authentication            |
+| [Spatie Laravel Permission](https://spatie.be/docs/laravel-permission) | Roles and permissions         |
+| [Eloquent ORM](https://laravel.com/docs/eloquent)                      | Data models and relationships |
+
+### Database
+
+| Technology                                                | Intended purpose            |
+| --------------------------------------------------------- | --------------------------- |
+| [MySQL](https://dev.mysql.com/doc/)                       | Primary relational database |
+| [Laravel migrations](https://laravel.com/docs/migrations) | Database schema changes     |
+| [Laravel seeders](https://laravel.com/docs/seeding)       | Development data            |
+
+### Development and infrastructure
+
+| Tool                                                                                    | Intended purpose                  |
+| --------------------------------------------------------------------------------------- | --------------------------------- |
+| [Docker](https://docs.docker.com/) / [Docker Compose](https://docs.docker.com/compose/) | Containerized local development   |
+| [Git](https://git-scm.com/doc) / [GitHub](https://docs.github.com/)                     | Version control and collaboration |
+| [Composer](https://getcomposer.org/doc/)                                                | PHP dependencies                  |
+| [Node.js](https://nodejs.org/) / [npm](https://docs.npmjs.com/)                         | Frontend tooling and dependencies |
+
+### Planned supporting technologies
+
+| Technology                                            | Intended purpose             |
+| ----------------------------------------------------- | ---------------------------- |
+| [Redis](https://redis.io/docs/)                       | Caching and queue support    |
+| [Laravel Queues](https://laravel.com/docs/queues)     | Background processing        |
+| [Laravel Reverb](https://laravel.com/docs/reverb)     | Real-time broadcasting       |
+| [Laravel Echo](https://laravel.com/docs/broadcasting) | Frontend event subscriptions |
+| [Meilisearch](https://www.meilisearch.com/docs)       | Global search                |
+
+These integrations are unconfigured. Dependency versions remain unverified until manifests are added. Vue 3 is the specified frontend major version.
+
+---
+
+## Core features
+
+All features below are planned. No business modules are implemented in the current repository.
+
+### 1. User and Access Management
+
+- Staff and client accounts, including account status management.
+- Authentication and session management.
+- Role assignment and granular permissions.
+- Audit logging for relevant administrative and business activity.
+
+### 2. Client Management
+
+- Company records, contacts, and centralized client profiles.
+- Client 360-degree timeline and relationship history.
+- Custom fields and document management.
+- Client import and export.
+
+### 3. Sales and CRM
+
+- Lead management and assignment.
+- Sales pipelines, stages, deal tracking, and visualization.
+- Sales tasks, activities, and calendars.
+- Meeting scheduling, booking links, and web-to-lead forms.
+
+### 4. Quotations and Billing
+
+- Product and service catalogue.
+- Quotations with priced items, approvals, and e-signatures.
+- Invoices, payment recording and allocation, and payment status tracking.
+- Payment reminders and credit notes.
+
+### 5. Customer Support
+
+- Ticket creation, assignment, priorities, and status tracking.
+- Internal notes and customer conversations.
+- Service-level agreements (SLAs), escalation, and satisfaction surveys.
+
+### 6. Client Portal
+
+- Client authentication, dashboard, and profile.
+- Access to permitted quotations, invoices, and documents.
+- Support ticket submission, tracking, and communication.
+
+### 7. Automation and Business Intelligence
+
+- Visual workflows with triggers, conditions, and actions.
+- Real-time updates and client health scoring.
+- Dashboards, sales and financial reports, custom reporting, and exports.
+- Sales targets, leaderboards, and global search.
+- Custom fields, APIs, webhooks, and progressive web app capabilities.
+
+---
+
+## System architecture
+
+The intended modular monolith keeps business modules within one Laravel backend. The Vue SPA will communicate with it through Axios. MySQL will store relational business data. Supporting services shown in the diagram are planned.
+
+```mermaid
+flowchart TD
+    UI["Vue 3 + TypeScript SPA"] --> HTTP["Axios API communication"]
+    HTTP --> API["Laravel REST API"]
+    API --> AUTH["Authentication and authorization"]
+    AUTH --> MOD["Business modules and services"]
+    MOD --> DB[("MySQL")]
+    MOD -. "background work" .-> Q["Laravel Queues · planned"]
+    Q -. "queue backend" .-> R[("Redis · planned")]
+    MOD -. "cache" .-> R
+    MOD -. "broadcast events" .-> REV["Laravel Reverb · planned"]
+    REV -. "events via Echo" .-> UI
+    MOD -. "search indexing and queries" .-> SEARCH["Meilisearch · planned"]
+```
+
+Laravel will own business rules, request validation, data access, file handling, workflows, audit records, and reporting calculations. The SPA will manage navigation, forms, state, API communication, dashboards, and portal views.
+
+### Repository structure
+
+The main application directories and local development configuration are shown below.
 
 ```text
 ClientSphere/
-├── backend/    Laravel REST API, migrations, seeders, and tests
-├── frontend/   Vue 3 + TypeScript single-page application
+├── backend/       # Laravel API
+├── frontend/      # Vue and Vite application
+├── compose.yaml   # Local development services
+├── .env.docker.example
 └── README.md
 ```
 
-## Prerequisites
+The backend contains versioned API routes and database migrations. The frontend contains the Vue application, routing, layouts, and shared UI components.
 
-- PHP `^8.3` with the extensions required by Composer
-- Composer
-- MySQL
-- Node.js `20.19+` or `22.12+` and npm
+## Roles and access
+
+The planned role-based access control (RBAC) model uses granular permissions. The table describes responsibilities. Detailed permission assignments remain to be defined.
+
+| Role                | Intended responsibilities                                                |
+| ------------------- | ------------------------------------------------------------------------ |
+| Super Administrator | Platform administration, users, roles, permissions, and company settings |
+| Manager             | Business oversight, team coordination, approvals, and management reports |
+| Sales Staff         | Leads, deals, pipelines, quotations, and sales activities                |
+| Support Staff       | Ticket assignment and resolution, SLA monitoring, and communication      |
+| Finance Staff       | Invoices, payments, financial records, and billing                       |
+| Client              | Permitted client records, documents, communication, and support requests |
+
+## Security requirements
+
+The design calls for Sanctum authentication, session management, password hashing, backend authorization, granular permissions, request validation, CSRF protection, and an appropriate CORS policy. Client data must be isolated by permitted records, including documents. Sensitive business and financial data require restricted access. Relevant activity should be audited.
+
+These are product requirements for the authentication and business modules.
+
+---
+
+## Getting started
+
+The Laravel API lives in `backend/` and the Vue application in `frontend/`. For a shared local setup, use [Docker development](#docker-development).
+
+For development without Docker, install the PHP and Node.js versions compatible with the project manifests, Composer, npm, and MySQL. Install dependencies in each directory with `composer install` and `npm ci` respectively. Configure the backend's local environment and database, run `php artisan migrate` from `backend/`, then start Laravel with `php artisan serve` and Vite with `npm run dev` from `frontend/`. The Vite development proxy forwards API requests to the local Laravel server.
+
+## Docker development
+
+Docker Compose runs the Laravel API, Vue development server, and MySQL together. Source directories are mounted for local editing, and MySQL data is stored in a named volume.
+
+### Prerequisites
+
 - Git
+- Docker Desktop or Docker Engine with Docker Compose
+- An available local port 8000 for Laravel and 5173 for Vite
 
-## Setup
+The backend image uses PHP 8.4 with Composer and the MySQL extension. The current Composer lockfile requires PHP 8.4.1 or newer.
 
-### 1. Clone the repository
+### First-time setup
 
-```powershell
-git clone https://github.com/SuadAbrar/ClientSphere.git
-cd ClientSphere
-```
-
-### 2. Backend setup
+From the repository root, create the local environment files if they do not already exist.
 
 ```powershell
-cd backend
-composer install
-Copy-Item .env.example .env
-php artisan key:generate
+Copy-Item .env.docker.example .env.docker
+Copy-Item backend/.env.example backend/.env
 ```
 
-Create a MySQL database named `clientsphere`, then update the database credentials in `backend/.env` if they differ from the defaults.
+Edit `.env.docker` and replace the example database passwords with local values. Keep the local environment files out of Git. Complete Laravel's normal local environment initialization before starting the services.
 
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=clientsphere
-DB_USERNAME=your_database_user
-DB_PASSWORD=your_database_password
-```
+If the default host ports are already in use, change `BACKEND_PORT` and `FRONTEND_PORT` in `.env.docker`. The application ports inside the containers remain 8000 and 5173.
 
-Run migrations, seed the database, and create the public storage link for company logos:
+Compose passes the database settings to Laravel. Inside the Docker network, the database hostname is `db`. The browser uses the Vite proxy at `/api/v1`, which forwards requests to the backend service.
+
+Validate and start the services.
 
 ```powershell
-php artisan migrate --seed
-php artisan storage:link
+docker compose --env-file .env.docker config --quiet
+docker compose --env-file .env.docker up -d --build
+docker compose --env-file .env.docker ps
 ```
 
-Seeding creates the system roles and permissions and a local sample user (`test@example.com`) without assigning it a role. Company logos use the `public` disk by default; override `COMPANY_LOGO_DISK` in `backend/.env` to use another configured disk.
+The first start downloads images and installs PHP and JavaScript dependencies. Wait for the backend and frontend to finish starting before continuing. Dependency directories and download caches use named volumes. The frontend reinstalls dependencies when its lockfile changes.
 
-Start the API server:
+Run the migrations.
 
 ```powershell
-php artisan serve
+docker compose --env-file .env.docker exec backend php artisan migrate
+docker compose --env-file .env.docker exec backend php artisan migrate:status
 ```
 
-The API runs at `http://localhost:8000` with routes under `/api/v1`.
+### Application addresses
+
+| Service | Address |
+| --- | --- |
+| Vue | http://localhost:5173 |
+| Laravel health endpoint | http://localhost:8000/api/v1/health |
+| API through Vite | http://localhost:5173/api/v1/health |
+| MySQL | Internal Compose service `db` on port 3306 |
+
+Use your configured host ports in these URLs if you changed them in `.env.docker`.
+
+The health endpoint reports API availability. Successful migrations or `php artisan db:show --database=mysql` inside the backend container also confirm database connectivity.
+
+### Daily commands
+
+Run these from the repository root.
+
+```powershell
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs -f
+docker compose --env-file .env.docker down
+```
+
+Rebuild after changing a Dockerfile.
+
+```powershell
+docker compose --env-file .env.docker up -d --build
+```
+
+### Verify persistence
+
+After running migrations, stop and start the services again, then check the migration status.
+
+```powershell
+docker compose --env-file .env.docker down
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker exec backend php artisan migrate:status
+```
+
+The `mysql-data` volume retains the database across normal stops and starts. The `down -v` option removes named volumes and their data.
+
+### Troubleshooting
+
+Inspect individual service logs if startup fails.
+
+```powershell
+docker compose --env-file .env.docker logs backend
+docker compose --env-file .env.docker logs frontend
+docker compose --env-file .env.docker logs db
+```
+
+Check that Docker is running, the configured host ports are available, and the local environment file has been created. If dependency downloads time out, check connectivity and restart the affected service. The download caches persist across normal container restarts.
+
+### Developer verification
+
+Each developer should run the first-time setup on their own machine, open the Vue and API addresses, run migrations, and confirm migration status persists after restarting. Record the results in the pull request.
+
+---
+
+## Testing
+
+The backend includes PHPUnit configuration and example tests. The frontend provides a TypeScript check through `npm run typecheck`. Broader coverage is planned below.
 
 If the frontend runs on a different origin, update `CORS_ALLOWED_ORIGINS` and `SANCTUM_STATEFUL_DOMAINS` in `backend/.env`.
 
@@ -168,7 +402,17 @@ npm run typecheck
 npm run build
 ```
 
-## Further documentation
+| Item               | Details                                         |
+| ------------------ | ----------------------------------------------- |
+| Project name       | ClientSphere                                    |
+| Application        | Enterprise CRM and Business Management Platform |
+| Business scenario  | NexaSoft Solutions, fictional company           |
+| Location           | Addis Ababa, Ethiopia                           |
+| Architecture       | Modular monolith with separate SPA and REST API |
+| Frontend           | Vue 3 + TypeScript                               |
+| Backend            | Laravel + PHP                                   |
+| Database           | MySQL                                           |
+| Development status | In development                                  |
 
 - [`backend/README.md`](backend/README.md) — backend setup, API endpoints, authentication, RBAC, and company settings details.
 - [`frontend/README.md`](frontend/README.md) — frontend setup, scripts, and structure.
