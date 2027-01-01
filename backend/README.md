@@ -1,6 +1,6 @@
 # ClientSphere Backend
 
-Laravel REST API for the ClientSphere CRM and Business Management Platform. It provides the backend foundation for authentication, role-based access control, and future business modules.
+Laravel REST API for the ClientSphere CRM and Business Management Platform. It provides the backend foundation for authentication, role-based access control, company settings, and future business modules.
 
 ## Current scope
 
@@ -8,8 +8,9 @@ Laravel REST API for the ClientSphere CRM and Business Management Platform. It p
 - Stateful SPA authentication with Laravel Sanctum and session cookies.
 - Account status enforcement for `active`, `inactive`, and `disabled` users.
 - Role and permission management with Spatie Laravel Permission.
+- Company settings storage, retrieval, updates, and logo management.
 - Consistent JSON responses through `App\Services\ApiResponse`.
-- Automated authentication and RBAC tests.
+- Automated authentication, RBAC, and company settings tests.
 
 Business modules remain placeholders for future development.
 
@@ -48,14 +49,16 @@ APP_URL=http://localhost:8000
 CORS_ALLOWED_ORIGINS=http://localhost:5173
 SANCTUM_STATEFUL_DOMAINS=localhost:5173,127.0.0.1:5173
 SESSION_DRIVER=database
+COMPANY_LOGO_DISK=public
 ```
 
-`CORS_ALLOWED_ORIGINS` contains full origins, while `SANCTUM_STATEFUL_DOMAINS` contains host and port values without a scheme.
+`CORS_ALLOWED_ORIGINS` contains full origins, while `SANCTUM_STATEFUL_DOMAINS` contains host and port values without a scheme. `COMPANY_LOGO_DISK` controls which filesystem disk stores company logos; the default is the `public` disk.
 
-Run migrations and seeders:
+Run migrations, seeders, and create the public storage link for company logos:
 
 ```powershell
 php artisan migrate --seed
+php artisan storage:link
 ```
 
 Start the development server:
@@ -76,6 +79,12 @@ The API is available at `http://localhost:8000`, with routes prefixed by `/api/v
 | GET | `/api/v1/auth/me` | Authenticated | Return the current user with roles and permissions |
 | GET | `/sanctum/csrf-cookie` | Public | Obtain the Sanctum CSRF cookie |
 | PUT | `/api/v1/users/{user}/roles` | `users.assign-role` | Replace another user's roles |
+| GET | `/api/v1/company-settings` | `settings.view` | Retrieve company settings |
+| PUT | `/api/v1/company-settings` | `settings.update` | Update company settings |
+| POST | `/api/v1/company-settings/logo` | `settings.update` | Upload or replace the company logo |
+| DELETE | `/api/v1/company-settings/logo` | `settings.update` | Remove the company logo |
+| GET | `/api/v1/audit-logs` | `audit-logs.view` | List audit logs with optional filters |
+| GET | `/api/v1/audit-logs/{auditLog}` | `audit-logs.view` | Retrieve one audit log record |
 
 Responses use the shared structure `{ success, message, data }` on success and `{ success, message, errors }` on failure.
 
@@ -111,7 +120,13 @@ php artisan db:seed --class="Database\Seeders\Rbac\RolePermissionSeeder"
 php artisan permission:cache-reset
 ```
 
-Seeding creates no administrator account and assigns no roles to the sample user. Assign an existing role to an existing user explicitly:
+Seeding creates no administrator account and assigns no roles to the sample user. Create the initial active Super Administrator interactively:
+
+```powershell
+php artisan rbac:create-super-admin
+```
+
+The command prompts for name, email, and a hidden strong password. Use `--force` only to intentionally create an additional Super Administrator. To assign a role to an existing user explicitly:
 
 ```powershell
 php artisan rbac:assign-role admin@example.com super-administrator
@@ -125,11 +140,72 @@ php artisan rbac:assign-role test@example.com super-administrator
 
 Authorization uses Spatie middleware aliases (`permission`, `role`, `role_or_permission`), Laravel policies such as `App\Policies\UserPolicy`, and an active Super Administrator Gate override. Always order middleware as `auth:sanctum`, `account.active`, then `permission` or `role`.
 
+## Company settings
+
+Company settings are stored as a singleton record in the `company_settings` table and accessed through `App\Services\CompanySettingsService`. Future modules should read or update settings through that service (or the API) rather than querying the model directly.
+
+Supported fields:
+
+| Field | Validation | Notes |
+| --- | --- | --- |
+| `company_name` | Required string, max 150 | Display name used by future documents and branding |
+| `contact_email` | Nullable email, max 255 | General company contact email |
+| `phone` | Nullable string, max 50 | General contact phone number |
+| `address` | Nullable string, max 1000 | Business address |
+| `website` | Nullable HTTP/HTTPS URL, max 255 | Company website |
+| `logo_url` | Read-only response field | Public URL resolved from the stored logo reference |
+
+The API returns `logo_url` instead of exposing the internal `logo_path`. A missing settings record is created automatically as an empty singleton on first access.
+
+`PUT /api/v1/company-settings` performs a full update and requires `company_name`:
+
+```json
+{
+  "company_name": "NexaSoft Solutions",
+  "contact_email": "info@nexasoft.example",
+  "phone": "+251 11 123 4567",
+  "address": "Bole, Addis Ababa, Ethiopia",
+  "website": "https://nexasoft.example"
+}
+```
+
+Logo uploads use `multipart/form-data` with a `logo` field. JPEG, PNG, and WebP images up to 2048 KB are accepted and stored under `company/logos` on the configured `COMPANY_LOGO_DISK` disk. Replacing or deleting a logo removes the previous stored file; a failed database update cleans up the newly uploaded file.
+
+Access rules:
+
+- Retrieval requires `settings.view` (Super Administrator and Manager).
+- Updates and logo changes require `settings.update` (Super Administrator).
+- All endpoints require an authenticated active account.
+
+Additional company fields can be added later through additive migrations and exposed through the same model, service, and resource without changing existing endpoints.
+
+## Audit logging
+
+Authentication events (`auth.login.succeeded`, `auth.login.failed`, `auth.logout`) and administrative changes (`users.bootstrapped`, `users.roles.updated`, `company-settings.updated`, `company-settings.logo.updated`, `company-settings.logo.removed`) are recorded in `audit_logs`.
+
+Retrieval requires `audit-logs.view` (Super Administrator). `GET /api/v1/audit-logs` supports `action`, `actor_id`, `auditable_type`, `auditable_id`, `from`, `to`, and `per_page` filters. There are no create, update, or delete endpoints.
+
+Future modules should add an `App\Enums\AuditAction` case and record after successful persistence through `App\Services\AuditLogService`:
+
+```php
+$this->auditLog->record(
+    AuditAction::CompanySettingsUpdated,
+    actor: $request->user(),
+    auditable: $updated,
+    beforeValues: $before,
+    afterValues: $after,
+);
+```
+
+Pass only relevant arrays. The service recursively redacts sensitive keys such as passwords, tokens, secrets, authorization, cookie, session, and CSRF fields, and reports write failures without interrupting the operation.
+
 ## Testing
 
 ```powershell
 php artisan test
 php artisan test tests/Feature/Auth
 php artisan test tests/Feature/Rbac
+php artisan test tests/Feature/CompanySettings
+php artisan test tests/Feature/AuditLogs
 vendor\bin\pint --test
 ```
